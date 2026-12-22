@@ -18,6 +18,3 @@ Route::get('/storage/{path}', function (string $path) {
 
     return $disk->response($cleanPath);
 })->where('path', '.*')->name('storage.public');
-
-// Allow routes without /api prefix as well for testing flexibility
-require __DIR__ . '/api.php';
