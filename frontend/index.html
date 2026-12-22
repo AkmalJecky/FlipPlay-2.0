@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipPlay — Media Library &amp; Creator Studio</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">FlipPlay</div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-view="catalog">Catalog</button>
+        <button class="nav-btn hidden" id="nav-watchlist" data-view="watchlist">My Watchlist</button>
+        <button class="nav-btn hidden" id="nav-studio" data-view="studio">Creator Studio</button>
+      </nav>
+      <div class="nav-auth">
+        <span id="user-badge" class="user-badge hidden"></span>
+        <button id="btn-show-login" class="btn btn-outline">Login</button>
+        <button id="btn-show-register" class="btn btn-primary">Register</button>
+        <button id="btn-logout" class="btn btn-danger hidden">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Loading & Feedback Banners -->
+    <div id="loading-bar" class="alert alert-info hidden">Loading, please wait...</div>
+    <div id="error-box" class="alert alert-error hidden">
+      <span id="error-text"></span>
+      <button id="btn-close-error" class="close-btn">&times;</button>
+    </div>
+    <div id="success-box" class="alert alert-success hidden">
+      <span id="success-text"></span>
+      <button id="btn-close-success" class="close-btn">&times;</button>
+    </div>
+
+    <!-- 1. Catalog View (Public) -->
+    <section id="view-catalog" class="view">
+      <div class="section-header">
+        <h1>Vibe Grid</h1>
+        <div class="filters">
+          <input type="text" id="search-input" placeholder="Search title, genre..." />
+          <select id="type-filter">
+            <option value="">All Types</option>
+            <option value="Anime">Anime</option>
+            <option value="Movie">Movie</option>
+            <option value="Manga">Manga</option>
+          </select>
+          <button id="btn-search" class="btn btn-primary">Search</button>
+        </div>
+      </div>
+      <div id="catalog-grid" class="grid"></div>
+
+      <h2 class="sub-heading">Anime List</h2>
+      <div id="kitsu-anime-grid" class="grid"></div>
+
+      <h2 class="sub-heading">Manga List</h2>
+      <div id="kitsu-manga-grid" class="grid"></div>
+    </section>
+
+    <!-- 2. Login View -->
+    <section id="view-login" class="view hidden">
+      <div class="card form-card">
+        <h2>Login to FlipPlay</h2>
+        <p class="hint">
+          Demo accounts (password: <code>password</code>):<br />
+          User: <code>rafi@email.com</code> | Creator: <code>creator@flipplay.com</code>
+        </p>
+        <form id="login-form">
+          <label>Email
+            <input type="email" name="email" required placeholder="rafi@email.com" />
+          </label>
+          <label>Password
+            <input type="password" name="password" required placeholder="password" />
+          </label>
+          <button type="submit" class="btn btn-primary full-width">Login</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. Register View -->
+    <section id="view-register" class="view hidden">
+      <div class="card form-card">
+        <h2>Create Account</h2>
+        <form id="register-form">
+          <label>Name
+            <input type="text" name="name" required placeholder="Your Name" />
+          </label>
+          <label>Email
+            <input type="email" name="email" required placeholder="you@email.com" />
+          </label>
+          <label>Password (min 6 chars)
+            <input type="password" name="password" required minlength="6" placeholder="******" />
+          </label>
+          <label>Role
+            <select name="role">
+              <option value="user">User (Viewer)</option>
+              <option value="creator">Creator (Creator Studio)</option>
+            </select>
+          </label>
+          <label>Membership
+            <select name="membership">
+              <option value="Free">Free</option>
+              <option value="Premium">Premium</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn-primary full-width">Register</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. Watchlist View (Protected) -->
+    <section id="view-watchlist" class="view hidden">
+      <div class="section-header">
+        <h1>My Watchlist</h1>
+      </div>
+      <div id="watchlist-grid" class="grid"></div>
+    </section>
+
+    <!-- 5. Creator Studio View (Role: creator only) -->
+    <section id="view-studio" class="view hidden">
+      <div class="section-header">
+        <h1>Creator Studio</h1>
+        <span id="studio-stats" class="badge"></span>
+      </div>
+
+      <div class="card form-card">
+        <h3>Publish New Media</h3>
+        <form id="studio-create-form">
+          <div class="form-grid">
+            <label>Title *
+              <input type="text" name="title" required placeholder="e.g. Solo Leveling" />
+            </label>
+            <label>Type *
+              <select name="type" required>
+                <option value="Anime">Anime</option>
+                <option value="Movie">Movie</option>
+                <option value="Manga">Manga</option>
+              </select>
+            </label>
+            <label>Genre *
+              <input type="text" name="genre" required placeholder="Action, Fantasy" />
+            </label>
+            <label>Rating (0-10) *
+              <input type="number" name="rating" step="0.1" min="0" max="10" required value="8.5" />
+            </label>
+            <label>Year *
+              <input type="number" name="year" min="1900" max="2030" required value="2024" />
+            </label>
+            <label>Cover Image (jpg, png, webp &le; 2MB)
+              <input type="file" name="cover_image" accept="image/jpeg,image/png,image/webp" />
+            </label>
+          </div>
+          <label>Description
+            <textarea name="description" rows="2" placeholder="Short synopsis..."></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Publish Media</button>
+        </form>
+      </div>
+
+      <h2 class="sub-heading">My Published Media</h2>
+      <div id="studio-grid" class="grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
