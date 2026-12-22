@@ -1,0 +1,558 @@
+{
+	"info": {
+		"_postman_id": "f76ea6d2-5c53-40ab-9b93-b6d3bc347490",
+		"name": "FlipPlay API - Module 5 (JWT, RBAC, Creator Studio, Upload & CORS)",
+		"description": "Full Postman collection for FlipPlay API Module 5: JWT Authentication (register, login, logout, /api/me), Role-Based Authorization (user vs creator), Creator Studio CRUD, File Upload with type/size validation + Public URL access, and CORS.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "base_url", "value": "http://127.0.0.1:8000", "type": "string" },
+		{ "key": "user_token", "value": "", "type": "string" },
+		{ "key": "creator_token", "value": "", "type": "string" },
+		{ "key": "created_media_id", "value": "1", "type": "string" },
+		{ "key": "uploaded_cover_url", "value": "", "type": "string" }
+	],
+	"item": [
+		{
+			"name": "1. Authentication & JWT",
+			"item": [
+				{
+					"name": "1.1 Register User (role: user) [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"const json = pm.response.json();",
+									"if (json.access_token) { pm.collectionVariables.set('user_token', json.access_token); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Andi Viewer\",\n    \"email\": \"andi.viewer@flipplay.com\",\n    \"password\": \"password123\",\n    \"role\": \"user\",\n    \"membership\": \"Free\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						}
+					}
+				},
+				{
+					"name": "1.2 Register Creator (role: creator) [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"const json = pm.response.json();",
+									"if (json.access_token) { pm.collectionVariables.set('creator_token', json.access_token); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Mika Studio\",\n    \"email\": \"mika.creator@flipplay.com\",\n    \"password\": \"password123\",\n    \"role\": \"creator\",\n    \"membership\": \"Premium\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						}
+					}
+				},
+				{
+					"name": "1.3 Login Seeded User (rafi@email.com) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const json = pm.response.json();",
+									"pm.test('JWT token returned', () => pm.expect(json.access_token).to.be.a('string'));",
+									"pm.collectionVariables.set('user_token', json.access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"rafi@email.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						}
+					}
+				},
+				{
+					"name": "1.4 Login Seeded Creator (creator@flipplay.com) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const json = pm.response.json();",
+									"pm.test('Role is creator', () => pm.expect(json.user.role).to.eql('creator'));",
+									"pm.collectionVariables.set('creator_token', json.access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"creator@flipplay.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						}
+					}
+				},
+				{
+					"name": "1.5 Login Invalid Credentials [401]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"rafi@email.com\",\n    \"password\": \"wrongpass\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						}
+					}
+				},
+				{
+					"name": "1.6 Get Current User (/api/me) [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "me"]
+						}
+					}
+				},
+				{
+					"name": "1.7 Get /api/me Without Token [401]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "me"]
+						}
+					}
+				},
+				{
+					"name": "1.8 Logout (Revoke JWT) [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "logout"]
+						}
+					}
+				},
+				{
+					"name": "1.9 Access /api/me After Logout [401 Revoked]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "me"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Public Routes (Catalog)",
+			"item": [
+				{
+					"name": "2.1 API Overview [200]",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api", "host": ["{{base_url}}"], "path": ["api"] }
+					}
+				},
+				{
+					"name": "2.2 List All Media [200]",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/media", "host": ["{{base_url}}"], "path": ["api", "media"] }
+					}
+				},
+				{
+					"name": "2.3 Search Media (?search=demon) [200]",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{base_url}}/api/media?search=demon",
+							"host": ["{{base_url}}"],
+							"path": ["api", "media"],
+							"query": [{ "key": "search", "value": "demon" }]
+						}
+					}
+				},
+				{
+					"name": "2.4 Show Single Media Detail [200]",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/media/1", "host": ["{{base_url}}"], "path": ["api", "media", "1"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Protected Watchlist / Collection",
+			"item": [
+				{
+					"name": "3.1 Get My Watchlist [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/collection", "host": ["{{base_url}}"], "path": ["api", "collection"] }
+					}
+				},
+				{
+					"name": "3.2 Add Media to My Watchlist [201]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": { "mode": "raw", "raw": "{\n    \"media_id\": 2,\n    \"notes\": \"Must watch\"\n}" },
+						"url": { "raw": "{{base_url}}/api/collection", "host": ["{{base_url}}"], "path": ["api", "collection"] }
+					}
+				},
+				{
+					"name": "3.3 Remove Media from Watchlist [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "DELETE",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/collection/2", "host": ["{{base_url}}"], "path": ["api", "collection", "2"] }
+					}
+				},
+				{
+					"name": "3.4 Access Another User Collection [403 Forbidden]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/users/2/collection", "host": ["{{base_url}}"], "path": ["api", "users", "2", "collection"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Role-Based Access & Creator Studio",
+			"item": [
+				{
+					"name": "4.1 User Role Denied Creator Studio [403 Forbidden]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/creator/studio/media", "host": ["{{base_url}}"], "path": ["api", "creator", "studio", "media"] }
+					}
+				},
+				{
+					"name": "4.2 Creator Studio - List My Media [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/creator/studio/media", "host": ["{{base_url}}"], "path": ["api", "creator", "studio", "media"] }
+					}
+				},
+				{
+					"name": "4.3 Creator Studio - Create Media [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"const json = pm.response.json();",
+									"if (json.data && json.data.id) { pm.collectionVariables.set('created_media_id', json.data.id); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Solo Leveling\",\n    \"type\": \"Anime\",\n    \"genre\": \"Action, Fantasy\",\n    \"description\": \"Weakest hunter becomes the Shadow Monarch.\",\n    \"rating\": 8.8,\n    \"year\": 2024,\n    \"studio\": \"A-1 Pictures\",\n    \"episodes\": 12,\n    \"status\": \"Completed\"\n}"
+						},
+						"url": { "raw": "{{base_url}}/api/creator/studio/media", "host": ["{{base_url}}"], "path": ["api", "creator", "studio", "media"] }
+					}
+				},
+				{
+					"name": "4.4 Creator Studio - Show Created Media [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/creator/studio/media/{{created_media_id}}", "host": ["{{base_url}}"], "path": ["api", "creator", "studio", "media", "{{created_media_id}}"] }
+					}
+				},
+				{
+					"name": "4.5 Creator Studio - Update Media [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": { "mode": "raw", "raw": "{\n    \"rating\": 9.2\n}" },
+						"url": { "raw": "{{base_url}}/api/creator/studio/media/{{created_media_id}}", "host": ["{{base_url}}"], "path": ["api", "creator", "studio", "media", "{{created_media_id}}"] }
+					}
+				},
+				{
+					"name": "4.6 Creator Studio - Delete Media [200]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "DELETE",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": { "raw": "{{base_url}}/api/creator/studio/media/{{created_media_id}}", "host": ["{{base_url}}"], "path": ["api", "creator", "studio", "media", "{{created_media_id}}"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "5. File Upload & Public Asset Storage",
+			"item": [
+				{
+					"name": "5.1 Upload Cover Image (jpg/png/webp <= 2MB) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const json = pm.response.json();",
+									"if (json.cover_url) { pm.collectionVariables.set('uploaded_cover_url', json.cover_url); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "cover_image",
+									"type": "file",
+									"src": "",
+									"description": "Select a JPG/PNG/WEBP image <= 2MB in Postman"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/creator/studio/media/1/cover",
+							"host": ["{{base_url}}"],
+							"path": ["api", "creator", "studio", "media", "1", "cover"]
+						}
+					}
+				},
+				{
+					"name": "5.2 Access Uploaded Cover via Public URL [200]",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{uploaded_cover_url}}", "host": ["{{uploaded_cover_url}}"] }
+					}
+				},
+				{
+					"name": "5.3 Upload Invalid File Type [422 Validation]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{creator_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "cover_image",
+									"type": "file",
+									"src": "",
+									"description": "Select a non-image file (e.g. .txt or .pdf) to verify 422 validation"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/creator/studio/media/1/cover",
+							"host": ["{{base_url}}"],
+							"path": ["api", "creator", "studio", "media", "1", "cover"]
+						}
+					}
+				},
+				{
+					"name": "5.4 Upload Cover as User Role [403 Forbidden]",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "cover_image", "type": "file", "src": "" }
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/creator/studio/media/1/cover",
+							"host": ["{{base_url}}"],
+							"path": ["api", "creator", "studio", "media", "1", "cover"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. CORS Verification",
+			"item": [
+				{
+					"name": "6.1 CORS Preflight OPTIONS /api/login [204]",
+					"request": {
+						"method": "OPTIONS",
+						"header": [
+							{ "key": "Origin", "value": "http://localhost:3000" },
+							{ "key": "Access-Control-Request-Method", "value": "POST" },
+							{ "key": "Access-Control-Request-Headers", "value": "Authorization, Content-Type" }
+						],
+						"url": { "raw": "{{base_url}}/api/login", "host": ["{{base_url}}"], "path": ["api", "login"] }
+					}
+				}
+			]
+		}
+	]
+}
