@@ -13,22 +13,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Seed Users (Module 3 & Module 5 Roles: user & creator)
-        $rafi = User::updateOrCreate(
-            ['email' => 'rafi@email.com'],
+        // 1. Seed Users (Roles: user & creator)
+        $akmal = User::updateOrCreate(
+            ['email' => 'akmal@gmail.com'],
             [
-                'name'       => 'Rafi',
+                'name'       => 'Akmal',
                 'membership' => 'Premium',
-                'role'       => User::ROLE_USER,
-                'password'   => bcrypt('password'),
-            ]
-        );
-
-        $nisa = User::updateOrCreate(
-            ['email' => 'nisa@email.com'],
-            [
-                'name'       => 'Nisa',
-                'membership' => 'Free',
                 'role'       => User::ROLE_USER,
                 'password'   => bcrypt('password'),
             ]
@@ -117,16 +107,10 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 3. Seed Watchlist / Collections (from Module 3)
-        // Rafi's watchlist: Attack on Titan & Crash Landing on You
-        $rafi->media()->syncWithoutDetaching([
-            $mediaModels['Attack on Titan']->id        => ['notes' => 'Favorite anime of all time'],
-            $mediaModels['Crash Landing on You']->id   => ['notes' => 'Recommended by friend'],
-        ]);
-
-        // Nisa's watchlist: Demon Slayer
-        $nisa->media()->syncWithoutDetaching([
-            $mediaModels['Demon Slayer']->id => ['notes' => 'Watching current season'],
+        // 3. Seed Watchlist / Collections
+        $akmal->media()->syncWithoutDetaching([
+            $mediaModels['Attack on Titan']->id      => ['notes' => 'Favorite anime of all time'],
+            $mediaModels['Crash Landing on You']->id => ['notes' => 'Recommended by friend'],
         ]);
     }
 }

@@ -42,8 +42,7 @@ Frontend runs at `http://localhost:5173` (or `http://127.0.0.1:5173`), which is 
 | Role | Email | Password | Membership |
 |---|---|---|---|
 | `creator` | `creator@flipplay.com` | `password` | `Premium` |
-| `user` | `rafi@email.com` | `password` | `Premium` |
-| `user` | `nisa@email.com` | `password` | `Free` |
+| `user` | `akmal@gmail.com` | `password` | `Premium` |
 
 ---
 

@@ -87,7 +87,7 @@ class FlipPlayApiTest extends TestCase
                 ],
             ]);
 
-        $this->assertStringContainsString('Rafi', json_encode($response->json('data.collected_by_users')));
+        $this->assertStringContainsString('Akmal', json_encode($response->json('data.collected_by_users')));
     }
 
     public function test_create_media_validation_and_success(): void
@@ -156,12 +156,12 @@ class FlipPlayApiTest extends TestCase
 
     public function test_user_media_collection_flows(): void
     {
-        $rafi = User::where('name', 'Rafi')->first();
-        $headers = $this->bearerFor($rafi);
+        $akmal = User::where('email', 'akmal@gmail.com')->first();
+        $headers = $this->bearerFor($akmal);
         $demonSlayer = Media::where('title', 'Demon Slayer')->first();
 
         // 1. Display user personal media collection
-        $collectionResponse = $this->withHeaders($headers)->getJson("/api/users/{$rafi->id}/collection");
+        $collectionResponse = $this->withHeaders($headers)->getJson("/api/users/{$akmal->id}/collection");
         $collectionResponse->assertStatus(200)
             ->assertJsonStructure([
                 'data' => [
@@ -171,27 +171,27 @@ class FlipPlayApiTest extends TestCase
             ]);
 
         // 2. Add media to personal collection
-        $addResponse = $this->withHeaders($headers)->postJson("/api/users/{$rafi->id}/collection", [
+        $addResponse = $this->withHeaders($headers)->postJson("/api/users/{$akmal->id}/collection", [
             'media_id' => $demonSlayer->id,
             'notes'    => 'Watching next week',
         ]);
         $addResponse->assertStatus(201)
             ->assertJsonPath('status', 'success');
 
-        $this->assertTrue($rafi->fresh()->media->contains('id', $demonSlayer->id));
+        $this->assertTrue($akmal->fresh()->media->contains('id', $demonSlayer->id));
 
         // 3. Prevent duplicate addition to collection
-        $duplicateAddResponse = $this->withHeaders($headers)->postJson("/api/users/{$rafi->id}/collection", [
+        $duplicateAddResponse = $this->withHeaders($headers)->postJson("/api/users/{$akmal->id}/collection", [
             'media_id' => $demonSlayer->id,
         ]);
         $duplicateAddResponse->assertStatus(409)
             ->assertJsonPath('status', 'duplicate');
 
         // 4. Remove media from user collection
-        $removeResponse = $this->withHeaders($headers)->deleteJson("/api/users/{$rafi->id}/collection/{$demonSlayer->id}");
+        $removeResponse = $this->withHeaders($headers)->deleteJson("/api/users/{$akmal->id}/collection/{$demonSlayer->id}");
         $removeResponse->assertStatus(200)
             ->assertJsonPath('status', 'success');
 
-        $this->assertFalse($rafi->fresh()->media->contains('id', $demonSlayer->id));
+        $this->assertFalse($akmal->fresh()->media->contains('id', $demonSlayer->id));
     }
 }

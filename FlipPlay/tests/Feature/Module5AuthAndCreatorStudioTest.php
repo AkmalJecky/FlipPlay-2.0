@@ -90,7 +90,7 @@ class Module5AuthAndCreatorStudioTest extends TestCase
     {
         // Standard user logs in
         $userLogin = $this->postJson('/api/login', [
-            'email'    => 'rafi@email.com',
+            'email'    => 'akmal@gmail.com',
             'password' => 'password',
         ]);
         $userToken = $userLogin->json('access_token');
